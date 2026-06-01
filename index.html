@@ -3,12 +3,12 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Aplikacija za naključni izbor udeležencev</title>
+  <title>Aplikacija za naključni izbor vzgojiteljev in pomočnikov vzgojiteljev</title>
 
   <style>
     body {
       font-family: Arial, sans-serif;
-      max-width: 950px;
+      max-width: 900px;
       margin: 40px auto;
       padding: 20px;
       line-height: 1.6;
@@ -28,9 +28,8 @@
       margin-top: 0;
     }
 
-    h2 {
+    h2, h3 {
       color: #26334d;
-      margin-top: 28px;
     }
 
     label {
@@ -111,10 +110,6 @@
       color: #333;
     }
 
-    ul {
-      padding-left: 22px;
-    }
-
     @media print {
       button, input, label {
         display: none;
@@ -133,48 +128,28 @@
 
 <body>
   <div class="card">
-    <h1>Aplikacija za naključni izbor udeležencev v vrtcu</h1>
+    <h1>Aplikacija za naključni izbor vzgojiteljev in pomočnikov vzgojiteljev</h1>
 
     <p>
-      Koordinator vrtca pripravi abecedno urejene sezname posameznih skupin zaposlenih.
-      V aplikacijo vnese samo število oseb na posameznem seznamu. Aplikacija nato naključno
-      izbere zaporedne številke oseb, ki bodo vključene v raziskavo.
+      Koordinator vrtca pripravi abecedno urejen seznam vseh vzgojiteljev/ic in
+      pomočnikov/ic vzgojiteljev/ic. Vsaki osebi na seznamu dodeli zaporedno številko.
+      V aplikacijo vnese samo skupno število oseb na seznamu. Aplikacija nato naključno
+      izbere tretjino zaporednih številk.
     </p>
-
-    <h2>1. Vzgojitelji in pomočniki vzgojiteljev</h2>
 
     <p>
-      V raziskavo bo vključena tretjina vzgojiteljev in pomočnikov vzgojiteljev iz posameznega vrtca.
+      Vodstveni delavci, svetovalni delavci in starši niso predmet naključnega izbora v tej
+      aplikaciji, saj bodo v raziskavo povabljeni vsi posamezniki iz teh skupin.
     </p>
+
+    <h2>Vnos podatkov</h2>
 
     <label for="educatorsTotal">
-      Skupno število vzgojiteljev in pomočnikov vzgojiteljev:
+      Skupno število vzgojiteljev/ic in pomočnikov/ic vzgojiteljev/ic:
     </label>
-    <input type="number" id="educatorsTotal" min="0" placeholder="npr. 45" />
+    <input type="number" id="educatorsTotal" min="1" placeholder="npr. 45" />
 
-    <h2>2. Vodstveni delavci</h2>
-
-    <p>
-      Iz vsakega vrtca bo vključen vsaj en vodstveni delavec. Če jih je več, bo eden izbran naključno.
-    </p>
-
-    <label for="leadersTotal">
-      Skupno število vodstvenih delavcev:
-    </label>
-    <input type="number" id="leadersTotal" min="0" placeholder="npr. 2" />
-
-    <h2>3. Svetovalni delavci</h2>
-
-    <p>
-      Iz vsakega vrtca bo vključen vsaj en svetovalni delavec. Če jih je več, bo eden izbran naključno.
-    </p>
-
-    <label for="counsellorsTotal">
-      Skupno število svetovalnih delavcev:
-    </label>
-    <input type="number" id="counsellorsTotal" min="0" placeholder="npr. 1" />
-
-    <button onclick="generateAllSamples()">Izvedi naključni izbor</button>
+    <button onclick="generateSample()">Izvedi naključni izbor</button>
     <button class="secondary-button" onclick="window.print()">Natisni ali shrani kot PDF</button>
 
     <div id="error" class="error"></div>
@@ -182,7 +157,7 @@
 
     <p class="note">
       Priporočilo: v aplikacijo ne vnašajte imen, priimkov ali drugih osebnih podatkov.
-      Aplikacija uporablja samo zaporedne številke z abecedno urejenih seznamov.
+      Aplikacija uporablja samo zaporedne številke z abecedno urejenega seznama.
     </p>
   </div>
 
@@ -221,35 +196,10 @@
     }
 
     function formatNumbers(numbers) {
-      if (!numbers || numbers.length === 0) {
-        return "Ni izbora.";
-      }
-
       return numbers.join(", ");
     }
 
-    function generateSinglePersonSelection(total) {
-      if (total === 0) {
-        return {
-          selected: [],
-          explanation: "V tej kategoriji ni vnesenih oseb."
-        };
-      }
-
-      if (total === 1) {
-        return {
-          selected: [1],
-          explanation: "Ker je v tej kategoriji samo ena oseba, je vključena avtomatsko."
-        };
-      }
-
-      return {
-        selected: selectRandomNumbers(total, 1),
-        explanation: "Ker je v tej kategoriji več oseb, je bila ena oseba izbrana naključno."
-      };
-    }
-
-    function generateAllSamples() {
+    function generateSample() {
       const errorBox = document.getElementById("error");
       const output = document.getElementById("output");
 
@@ -257,34 +207,14 @@
       output.innerHTML = "";
 
       const educatorsTotal = parseInt(document.getElementById("educatorsTotal").value, 10);
-      const leadersTotal = parseInt(document.getElementById("leadersTotal").value, 10);
-      const counsellorsTotal = parseInt(document.getElementById("counsellorsTotal").value, 10);
 
-      if (isNaN(educatorsTotal) || educatorsTotal < 0) {
-        errorBox.textContent = "Prosimo, vnesite veljavno število vzgojiteljev in pomočnikov vzgojiteljev.";
+      if (isNaN(educatorsTotal) || educatorsTotal < 1) {
+        errorBox.textContent = "Prosimo, vnesite veljavno skupno število vzgojiteljev/ic in pomočnikov/ic vzgojiteljev/ic.";
         return;
       }
 
-      if (isNaN(leadersTotal) || leadersTotal < 0) {
-        errorBox.textContent = "Prosimo, vnesite veljavno število vodstvenih delavcev.";
-        return;
-      }
-
-      if (isNaN(counsellorsTotal) || counsellorsTotal < 0) {
-        errorBox.textContent = "Prosimo, vnesite veljavno število svetovalnih delavcev.";
-        return;
-      }
-
-      let educatorsSampleSize = 0;
-      let educatorsSelected = [];
-
-      if (educatorsTotal > 0) {
-        educatorsSampleSize = Math.ceil(educatorsTotal / 3);
-        educatorsSelected = selectRandomNumbers(educatorsTotal, educatorsSampleSize);
-      }
-
-      const leadersSelection = generateSinglePersonSelection(leadersTotal);
-      const counsellorsSelection = generateSinglePersonSelection(counsellorsTotal);
+      const sampleSize = Math.ceil(educatorsTotal / 3);
+      const selectedNumbers = selectRandomNumbers(educatorsTotal, sampleSize);
 
       const now = new Date();
       const timestamp = now.toLocaleString("sl-SI");
@@ -294,38 +224,23 @@
           <h2>Rezultat naključnega izbora</h2>
 
           <div class="subresult">
-            <h3>1. Vzgojitelji in pomočniki vzgojiteljev</h3>
+            <h3>Vzgojitelji/ice in pomočniki/ice vzgojiteljev/ic</h3>
             <p>
-              Izbrana je tretjina oseb s seznama vzgojiteljev in pomočnikov vzgojiteljev.
+              Izbrana je tretjina oseb s seznama vzgojiteljev/ic in pomočnikov/ic
+              vzgojiteljev/ic. Če tretjina ni celo število, je število izbranih oseb
+              zaokroženo navzgor.
             </p>
             <p><strong>Skupno število oseb na seznamu:</strong> ${educatorsTotal}</p>
-            <p><strong>Število izbranih oseb:</strong> ${educatorsSampleSize}</p>
+            <p><strong>Število izbranih oseb:</strong> ${sampleSize}</p>
             <p><strong>Izbrane zaporedne številke:</strong></p>
-            <div class="numbers">${formatNumbers(educatorsSelected)}</div>
+            <div class="numbers">${formatNumbers(selectedNumbers)}</div>
           </div>
 
           <div class="subresult">
-            <h3>2. Vodstveni delavci</h3>
-            <p>${leadersSelection.explanation}</p>
-            <p><strong>Skupno število oseb na seznamu:</strong> ${leadersTotal}</p>
-            <p><strong>Izbrana zaporedna številka:</strong></p>
-            <div class="numbers">${formatNumbers(leadersSelection.selected)}</div>
-          </div>
-
-          <div class="subresult">
-            <h3>3. Svetovalni delavci</h3>
-            <p>${counsellorsSelection.explanation}</p>
-            <p><strong>Skupno število oseb na seznamu:</strong> ${counsellorsTotal}</p>
-            <p><strong>Izbrana zaporedna številka:</strong></p>
-            <div class="numbers">${formatNumbers(counsellorsSelection.selected)}</div>
-          </div>
-
-          <div class="subresult">
-            <h3>4. Starši</h3>
+            <h3>Ostale skupine udeležencev</h3>
             <p>
-              Starši niso izbrani z dodatnim naključnim izborom v tej aplikaciji.
-              Vzorec staršev je vezan na izbrane vzgojitelje oziroma izbrane skupine.
-              Vsak izbrani vzgojitelj v raziskavo povabi starše otrok iz svoje skupine.
+              Vodstveni delavci, svetovalni delavci in starši niso predmet naključnega izbora
+              v tej aplikaciji. V raziskavo bodo povabljeni vsi posamezniki iz teh skupin.
             </p>
           </div>
 
@@ -334,8 +249,8 @@
           </div>
 
           <p class="note">
-            Izbrane številke se nanašajo na zaporedne številke oseb na predhodno pripravljenih
-            abecedno urejenih seznamih, ki jih hrani koordinator vrtca.
+            Izbrane številke se nanašajo na zaporedne številke oseb na predhodno pripravljenem
+            abecedno urejenem seznamu, ki ga hrani koordinator vrtca.
           </p>
         </div>
       `;
